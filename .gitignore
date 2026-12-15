@@ -2,7 +2,7 @@ node_modules/
 public/
 meta/
 .vercel/
-*.png
+/*.png
 Oyna.html
 Nusaybin-Aksiyon.html
 Nusaybin-12-Bolum.html
