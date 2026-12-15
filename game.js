@@ -328,11 +328,26 @@ function pickup(k){
 let audio,muted=false
 // MUSIC_MODULE
 const clips={},volumes={duduk:.23,siren:.17,adim:.17,toplama:.25}
+let audioUnlocked=false
 for(let key in volumes){
  const clip=new Audio(assets[key])
- clip.loop=false
+ clip.loop=false;clip.playsInline=true;clip.setAttribute('playsinline','')
  clip.volume=volumes[key]
  clips[key]=clip
+}
+function unlockAudio(){
+ if(navigator.audioSession)try{navigator.audioSession.type='playback'}catch{}
+ const AC=window.AudioContext||window.webkitAudioContext
+ if(AC){
+  audio??=new AC()
+  if(audio.state!=='running')audio.resume().catch(()=>{})
+  if(!audioUnlocked){
+   audioUnlocked=true
+   try{const b=audio.createBuffer(1,1,22050),s=audio.createBufferSource();s.buffer=b;s.connect(audio.destination);s.start(0)}catch{}
+  }
+ }
+ const activeKey=boost>0?'motorSong':activeArea<5?'carsi':activeArea<10?'ova':'gece'
+ unlockMusic(activeKey)
 }
 function sample(key,rate=1){
  let a=clips[key]
@@ -349,7 +364,7 @@ function tone(f,end,d,type='sine',vol=.08,delay=0){
  o.connect(g).connect(audio.destination);o.start(t);o.stop(t+d)
 }
 function siren(){sample('siren')}
-$('sound').onclick=()=>{muted=!muted;if(bus)bus.gain.value=muted?0:1;for(let a of Object.values(clips))a.muted=muted;$('wave').style.opacity=muted?0:1;tone(500,900,.2)}
+$('sound').onclick=()=>{muted=!muted;unlockAudio();setMusicMuted(muted);for(let a of Object.values(clips))a.muted=muted;$('wave').style.opacity=muted?0:1;tone(500,900,.2)}
 const runner=person(),cop=person(true),motor=scooter()
 scene.add(runner.root,cop.root,motor)
 function shadow(){
@@ -439,7 +454,7 @@ function screen(mode){
 }
 function play(){
  if(state==='run'||state==='caught')return
- audio??=new AudioContext();audio.resume();prepareMusic()
+ unlockAudio()
  if(state!=='paused'){reset();restartScore();sample('duduk');siren()}
  screen('run')
 }
@@ -473,7 +488,7 @@ window.onkeydown=e=>{
  move(({KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',ArrowUp:'up',Space:'up',KeyW:'up',KeyS:'down',ArrowDown:'down'})[e.code])
 }
 let start
-window.onpointerdown=e=>start=[e.clientX,e.clientY]
+window.onpointerdown=e=>{start=[e.clientX,e.clientY];if(state==='run')unlockAudio()}
 window.onpointerup=e=>{if(!start)return;let dx=e.clientX-start[0],dy=e.clientY-start[1];if(max(abs(dx),abs(dy))>24)move(abs(dx)>abs(dy)?dx<0?'left':'right':dy<0?'up':'down');start=null}
 function flash(s,t=1.2){notice=t;msg=s}
 function hit(side,o){
@@ -665,7 +680,7 @@ async function init(){
  for(let k of regionalHazards)templates[k]=localObstacle(k)
  for(let k of ['crate','sack','barrier','van','truck','ramp','rope','bike','awning'])templates[k]=obstacle(k)
  for(let k of ['tea','bonus','boost','mag','super'])templates[k]=pickup(k)
- addBanners();buildProducts();initTea();reset();screen('menu');$('loading').hidden=true
+ addBanners();buildProducts();initTea();prepareMusic();reset();screen('menu');$('loading').hidden=true
  requestAnimationFrame(frame)
  if(location.hash==='#test')window.debugGame={tick,play,screen,clips,musicInfo,reset,chunks,selectStage,preview(d){routeOffset=selected=0;reset();dist=d;activeArea=zoneAt(d);for(let c of chunks){c.position.z+=d;while(c.position.z>=48)c.position.z-=lapLength}screen("run")},move,spawn,objects,clear(){while(objects.length)remove(objects.length-1)},get data(){return {state,dist,activeArea,progress,x,y,tea,danger,boost,mag,high,points,vy,roll,shake,zoom,products:[...basket],calls:renderer.info.render.calls}}}
 }
