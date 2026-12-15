@@ -1,0 +1,43 @@
+﻿const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),{pathToFileURL}=require('url')
+;(async()=>{
+const browser=await chromium.launch({channel:'msedge',headless:true,args:['--enable-unsafe-swiftshader']})
+try{
+let p=await browser.newPage({viewport:{width:1160,height:740}})
+p.on('pageerror',e=>console.log(e.message.slice(0,240)))
+let url=f=>pathToFileURL(process.cwd()+'/'+f).href
+await p.goto(url('Sponsor-Paneli.html'))
+await p.screenshot({path:'panel.png'})
+await p.fill('#name','Örnek Mağaza')
+await p.fill('#slogan','Nusaybin • Çarşı')
+await p.setInputFiles('#logo','assets/shops.png')
+await p.waitForFunction(()=>document.querySelector('#ad').dataset.logo?.length>1000)
+await p.reload();assert.equal(await p.inputValue('#name'),'Örnek Mağaza')
+await p.locator('nav button').nth(1).click()
+await p.fill('#name','Kapalı test')
+await p.uncheck('#enabled')
+await p.locator('nav button').nth(2).click()
+await p.fill('#name','Planlı test')
+await p.fill('#from','2099-10-12')
+assert.equal(await p.innerText('#status'),'Planlandı')
+const wait=p.waitForEvent('download');await p.click('#export')
+let download=await wait
+await p.goto(pathToFileURL(await download.path()).href+'#test').catch(()=>{})
+if(!await p.locator('#campaigns').count()){
+ await download.saveAs('meta/deneme-sponsor.html')
+ await p.goto(url('meta/deneme-sponsor.html')+'#test')
+}
+await p.waitForFunction(()=>window.debugGame,null,{timeout:14000})
+await p.click('#advertise')
+assert.match(await p.innerText('#zone'),/Örnek Mağaza/)
+assert.doesNotMatch(await p.innerText('#zone'),/Kapalı test|Planlı test/)
+await p.fill('#business','Test işletmesi')
+await p.selectOption('#zone',{index:2})
+let link=await p.getAttribute('#sendOffer','href')
+assert.ok(link.startsWith('https://wa.me/905539771647?text=')&&decodeURIComponent(link).includes('Cumhuriyet Meydanı'))
+await p.screenshot({path:'teklif.png'})
+await p.click('#closeOffer')
+await p.keyboard.press('Space');await p.waitForTimeout(610)
+await p.screenshot({path:'sponsor-test.png'})
+console.log('OK • sponsor export, logo, schedule, contact')
+}finally{await browser.close()}
+})()

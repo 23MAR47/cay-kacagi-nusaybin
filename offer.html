@@ -1,0 +1,23 @@
+﻿<style>
+#toast{top:auto;bottom:4vh;left:auto;right:3vw;transform:none;max-width:48vw;font-size:clamp(15px,2vw,27px)}
+@media(max-aspect-ratio:1/1){#toast{bottom:11vh;max-width:94vw}#offers{max-height:90vh;overflow-y:auto}}
+#advertise{position:absolute;top:3vh;left:50%;transform:translateX(-50%);background:#201d36;color:#ffd65a;border:1px solid #ffcf49;white-space:nowrap;font-size:clamp(15px,2.2vw,26px);padding:8px 19px;letter-spacing:.02em}
+#offers{width:min(440px,92vw);border:1px solid #625751;border-radius:20px;padding:24px;background:#1a192b;color:#fff8e2;font:15px Arial;touch-action:auto}
+#offers::backdrop{background:#0d0c1dcc}
+#offers h2{font:34px B;margin:6px 0;color:#ffd35a}
+#offers label{display:block;margin:12px 0;font-weight:bold}
+#offers input,#offers select,#offers textarea{width:100%;padding:10px;border-radius:8px;margin-top:5px;background:#313047;color:white;border:1px solid #585672;font:15px Arial;user-select:text}
+#offers textarea{resize:vertical;line-height:1.4}#offers a,#copyOffer{display:block;width:100%;text-align:center;background:#ffcb38;padding:13px 8px;border-radius:10px;font-weight:bold;color:#18162d;text-decoration:none}
+#copyOffer{background:#39354e;color:white;margin-top:9px}#closeOffer{float:right;padding:6px 10px}#contactText{user-select:text}
+@media(max-aspect-ratio:1/1){#advertise{font-size:14px;left:auto;transform:none;right:18vw;padding:9px 6px}#best{font-size:14px;padding:9px 5px}}
+</style>
+<button id="advertise" hidden>REKLAM VEREBİLİRSİNİZ</button>
+<dialog id="offers"><button id="closeOffer" aria-label="Kapat">✕</button><small>47　NUSAYBİN</small>
+<h2>Çarşıya reklam ver</h2>İşletmeni koşu güzergâhındaki brandalarda tanıt.
+<label>İşletme adı<input id="business" placeholder="İsteğe bağlı" maxlength="75"></label>
+<label>Reklam bölgesi<select id="zone"></select></label>
+<label>Yayın süresi<select id="duration"><option>1 hafta</option><option>1 ay</option><option>3 ay</option><option>Tüm sezon</option></select></label>
+<textarea readonly rows="4" aria-label="Talep metni" id="proposal"></textarea>
+<p id="contactText"></p><a id="sendOffer" target="_blank" rel="noopener noreferrer">WhatsApp’ta aç</a><button id="copyOffer">Talebi kopyala</button></dialog>
+<script id="campaigns" type="application/json">AD_CONFIG</script>
+

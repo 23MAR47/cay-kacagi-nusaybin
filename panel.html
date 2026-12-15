@@ -1,0 +1,104 @@
+﻿<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Çay Kaçağı • Sponsor paneli</title>
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#f3f1eb;color:#1e2034;font:15px Arial}header{background:#18192e;color:white;padding:22px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}strong{font:italic 900 23px Arial;letter-spacing:-1px}em{color:#ffd049}main{max-width:1120px;margin:auto;padding:28px 20px}h1{font:800 33px Arial;letter-spacing:-1.4px;margin:4px 0 12px}h2{font-size:17px;margin:0 0 13px}p{line-height:1.45;color:#606377;margin:6px 0 15px}section,aside{border:1px solid #dbd9d2;border-radius:16px;background:#fff;padding:22px}#layout{display:grid;grid-template-columns:280px 1fr;gap:18px}nav{max-height:375px;overflow:auto;display:grid;gap:8px;margin-bottom:26px}button,input,select{font:inherit;border:1px solid #d5d6df;border-radius:9px;padding:11px;background:white;color:inherit;max-width:100%}button{cursor:pointer;font-weight:bold}button:hover{filter:brightness(.94)}button:focus-visible,input:focus-visible{outline:3px solid #5498f6}nav button{text-align:left;background:#f6f6f8;border:1px solid transparent}nav button[aria-pressed=true]{background:#20223d;color:white}small{display:block;font-size:12px;margin-top:6px;opacity:.8;font-weight:400}label{display:block;font-size:13px;font-weight:bold}input:not([type=checkbox]){display:block;width:100%;font-size:15px;margin-top:6px}input[type=color]{height:43px;padding:4px}input[type=checkbox]{accent-color:#1c7665;width:18px;height:18px;vertical-align:middle}canvas{width:100%;border-radius:6px;display:block}#preview{padding:24px 14px;background:#e2e4e8;border-radius:10px;margin:10px 0 20px}.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.fields{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:15px 0}.yellow{background:#ffce40;border-color:#ffce40;color:#191a2c}.navy{background:#1c7561;border:none;color:white}#saved{font-size:13px;color:#1c7561}#status{color:#7a4a1d;font-weight:bold}#info{font-size:13px}#logo{font-size:13px}#heading{margin:0}footer{margin-top:16px;font-size:13px;color:#55596d;line-height:1.6}
+@media(max-width:760px){#layout{display:block}aside{margin-bottom:12px}nav{grid-template-columns:1fr 1fr}section,aside{padding:13px}.fields{grid-template-columns:1fr}h1{font-size:28px}main{padding:16px 10px}}
+</style>
+<header><strong>ÇAY <em>KAÇAĞI</em>　/　47</strong><button id="export" class="yellow">Reklamlı oyunu indir ↓</button></header>
+<main><h1>Sponsor paneli</h1><p>Her bölgeye ayrı bir firma yerleştir. Boş veya süresi dolmuş brandalarda “REKLAM VEREBİLİRSİNİZ” yazısı çıkar.</p>
+<div id="layout"><aside><h2>Reklam bölgeleri</h2><nav id="tabs"></nav>
+<label>Başvuru için WhatsApp veya e-posta<input id="contact" maxlength="90" type="text"></label>
+<p id="info">Bu bilgi oyun içinde herkese görünür.</p>
+<button id="backup">Yedeği indir</button> <button id="restore">Yükle</button><input id="json" hidden type="file" accept=".json"></aside>
+<section><div class="row"><h2 id="heading"></h2><label><input type="checkbox" id="enabled"> Yayında olsun</label></div>
+<div id="preview"><canvas id="ad"></canvas></div>
+<div class="row"><span id="status"></span><span id="saved" role="status"></span></div>
+<div class="fields">
+<label>Firma adı<input id="name" maxlength="38" placeholder="İşletme adı"></label>
+<label>Slogan veya iletişim<input id="slogan" maxlength="64" placeholder="Kısa mesaj"></label>
+<label>Başlangıç · isteğe bağlı<input type="date" id="from"></label>
+<label>Bitiş · isteğe bağlı<input type="date" id="to"></label>
+<label>Logo · PNG, JPEG veya WebP<input type="file" id="logo" accept="image/png,image/jpeg,image/webp"></label>
+<label>Branda rengi<input type="color" id="color"></label></div>
+<div class="row"><button id="removeLogo">Logoyu kaldır</button><button id="all">Tüm bölgelere uygula</button><button id="save" class="navy">Kaydet</button></div></section></div>
+<footer>Önizleme tasarımı gösterir. Tarihler Türkiye saatine göre başlangıç ve bitiş dahil değerlendirilir. Ayarlar bu tarayıcıda tutulur. Değişiklikleri oyunculara ulaştırmak için yeni oyun dosyasını indirip paylaş. Panel dosyasını kendinde sakla.</footer>
+</main>
+<script>
+BANNER_FUNCTIONS
+const $=s=>document.getElementById(s),areas=['Kaçakçılar Çarşısı','Lozan Caddesi','Cumhuriyet Meydanı','Çağ Çağ Deresi','Çarşamba Pazarı','Nusaybin İstasyonu','Nusaybin Ovası','Gırnavas Yolu','Çağ Çağ Barajı','Beyazsu','Bagok Geçidi','Gece Çarşısı'],counts=[2,2,1,2,1,1,1,1,1,1,1,1],key='cay-sponsor-47-v1'
+const empty=()=>({name:'',slogan:'',from:'',to:'',color:'#204636',enabled:true,logo:''})
+let cfg={contact:'05539771647',slots:areas.map(empty)},current=0
+const fields=Object.keys(empty()).filter(x=>x!=='logo')
+function check(v){
+ if(typeof v?.contact!=='string'||!Array.isArray(v.slots)||![4,12].includes(v.slots.length))throw Error()
+ return {contact:v.contact.slice(0,90),slots:[...v.slots,...Array.from({length:12-v.slots.length},empty)].map(a=>{
+ let o=empty()
+ for(let k of Object.keys(o)){if(typeof a[k]!==typeof o[k])throw Error();o[k]=a[k]}
+ if(!/^#[0-9a-f]{6}$/i.test(o.color)||o.logo&&!/^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(o.logo))throw Error()
+ return o})}
+}
+try{let data=localStorage.getItem(key);if(data)cfg=check(JSON.parse(data))}catch{}
+function status(a){
+ if(!a.name.trim())return 'Boş'
+ if(!a.enabled)return 'Kapalı'
+ if(a.from&&a.to&&a.from>a.to)return 'Tarih hatası'
+ return liveAd(a)?'Yayında':a.from>localDay()?'Planlandı':'Süresi doldu'
+}
+function draw(){
+ const a=cfg.slots[current];paintBanner($('ad'),a.name.trim()?a:null)
+ $('status').textContent=status(a)
+ areas.forEach((zone,i)=>{
+ let b=$('tabs').children[i];b.setAttribute('aria-pressed',i===current)
+ let note=document.createElement('small');note.textContent=counts[i]+' branda · '+status(cfg.slots[i]);b.replaceChildren(zone,note)
+ })
+}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(cfg));$('saved').textContent='Bu tarayıcıya kaydedildi'}
+ catch{$('saved').textContent='Yerel kayıt başarısız. Yedek indir.'}
+}
+function choose(i){
+ current=i;$('heading').textContent=areas[i];$('contact').value=cfg.contact
+ for(let k of fields)$(k)[k==='enabled'?'checked':'value']=cfg.slots[i][k]
+ $('logo').value='';draw()
+}
+areas.forEach((_,i)=>{let b=document.createElement('button');b.onclick=()=>choose(i);$('tabs').append(b)})
+for(let k of [...fields,'contact'])$(k).oninput=()=>{
+ if(k==='contact')cfg.contact=$(k).value.trim()
+ else cfg.slots[current][k]=$(k)[k==='enabled'?'checked':'value']
+ draw();save()
+}
+$('save').onclick=save
+$('all').onclick=()=>{if(confirm('12 bölgedeki reklamları bu tasarımla değiştirmek istiyor musun?')){cfg.slots=areas.map(()=>({...cfg.slots[current]}));draw();save()}}
+$('removeLogo').onclick=()=>{cfg.slots[current].logo='';$('logo').value='';draw();save()}
+$('logo').onchange=async e=>{
+ let f=e.target.files[0],slot=cfg.slots[current];if(!f)return
+ try{
+ if(f.size>10e6||!['image/jpeg','image/png','image/webp'].includes(f.type))throw Error()
+ let img=await createImageBitmap(f),c=document.createElement('canvas'),s=Math.min(1,280/Math.max(img.width,img.height))
+ c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s))
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close();slot.logo=c.toDataURL();draw();save()
+ }catch{alert('10 MB altında bir PNG, JPEG veya WebP seç.')}
+}
+function download(name,body,type){
+ let url=URL.createObjectURL(new Blob([body],{type})),a=document.createElement('a')
+ a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+$('backup').onclick=()=>download('Sponsorlar.json',JSON.stringify(cfg),'application/json')
+$('restore').onclick=()=>$('json').click()
+$('json').onchange=async e=>{
+ try{let next=check(JSON.parse(await e.target.files[0].text()))
+ if(confirm('Kayıtlı ayarlar yedekle değiştirilsin mi?')){cfg=next;choose(0);save()}}
+ catch{alert('Yedek okunamadı.')}e.target.value=''
+}
+$('export').onclick=()=>{
+ if(cfg.slots.some(a=>status(a)==='Tarih hatası'))return alert('Bitiş tarihi başlangıçtan önce olamaz.')
+ let c=cfg.contact
+ if(c&&!/^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/.test(c)&&!/^\+?[\d ()-]+$/.test(c))return alert('Telefon veya e-posta gir.')
+ let data={contact:c,slots:cfg.slots.map(a=>a.enabled&&a.name.trim()&&status(a)!=='Süresi doldu'?a:null)}
+ let page=new TextDecoder().decode(Uint8Array.from(atob($('template').textContent),v=>v.charCodeAt(0)))
+ download('Cay-Kacagi-Sponsorlu.html',page.replace('AD_CONFIG',()=>JSON.stringify(data).replaceAll('<','\\u003c')),'text/html;charset=utf-8')
+ save()
+}
+choose(0)
+</script><script type="text/plain" id="template">GAME_TEMPLATE</script></html>
+
+
