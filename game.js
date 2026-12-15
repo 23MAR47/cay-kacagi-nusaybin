@@ -503,10 +503,12 @@ function buildProducts(){
  a.position.copy(bounds.getCenter(new T.Vector3())).negate()
  root.scale.setScalar(1.67/max(size.x,size.y))
  root.rotation.z=name==='vacuum'?-.265:-.11
- stage.add(root);renderer.render(stage,camera)
- let div=document.createElement('div'),img=new Image()
- img.src=renderer.domElement.toDataURL();img.alt=label;div.id='prize-'+name;div.append(img,label);$('products').append(div)
- stage.remove(root)
+ if($('products')){
+  stage.add(root);renderer.render(stage,camera)
+  let div=document.createElement('div'),img=new Image()
+  img.src=renderer.domElement.toDataURL();img.alt=label;div.id='prize-'+name;div.append(img,label);$('products').append(div)
+  stage.remove(root)
+ }
  let token=new T.Group();root.scale.multiplyScalar(.778);token.add(root)
  let ring=new T.Mesh(new T.TorusGeometry(.805,.032,6,32),new T.MeshBasicMaterial({color:0xffd345}))
  token.add(ring)
@@ -825,8 +827,8 @@ function screen(mode){
  }
  $('advertise').hidden=mode==='run'||mode==='caught'
  for(let o of objects)if(o.k in prizes)o.mesh.visible=mode!=='menu'
- $('productTitle').textContent=mode==='menu'?'ÇARŞI KOLEKSİYONU • HER ÜRÜN +250':'KOLEKSİYON • '+basket.size+' / 5'
- for(let k in prizes)$('prize-'+k).classList.toggle('found',basket.has(k))
+ if($('productTitle'))$('productTitle').textContent=mode==='menu'?'ÇARŞI KOLEKSİYONU • HER ÜRÜN +250':'KOLEKSİYON • '+basket.size+' / 5'
+ for(let k in prizes)if($('prize-'+k))$('prize-'+k).classList.toggle('found',basket.has(k))
  syncMusic()
  if(mode!=='run')for(let a of Object.values(clips))a.pause()
  let paused=mode==='paused',lost=mode==='lost',playing=mode==='run'
