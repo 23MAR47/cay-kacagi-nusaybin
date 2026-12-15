@@ -5,17 +5,18 @@ const esbuild = require('esbuild')
 const read = f => fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')
 const uri = f =>
   'data:' +
-  ({ jpg: 'image/jpeg', woff2: 'font/woff2', wav: 'audio/wav', mp3: 'audio/mpeg', ogg: 'audio/ogg', m4a: 'audio/mp4' }[
+  ({ png:'image/png',jpg: 'image/jpeg', woff2: 'font/woff2', wav: 'audio/wav', mp3: 'audio/mpeg', ogg: 'audio/ogg', m4a: 'audio/mp4' }[
     f.split('.').pop()
   ] || 'application/octet-stream') +
   ';base64,' +
   fs.readFileSync(f).toString('base64')
 
-const data = {}
+const data={heads:read('assets/heads.json')}
 for (const f of fs.readdirSync('assets')) {
+ if(/^(turbo_motor|triportor)\.gltf$/.test(f))continue
   if (f.endsWith('gltf')) {
     const g = JSON.parse(read('assets/' + f))
-    for (const a of [...g.buffers, ...g.images]) a.uri = uri('assets/' + a.uri)
+    for (const a of [...(g.buffers || []), ...(g.images || [])]) a.uri = uri('assets/' + a.uri)
     data[f] = JSON.stringify(g)
   } else if (/jpg|hdr|png/.test(f)) {
     data[f] = uri('assets/' + f)
@@ -42,7 +43,7 @@ for (const key of ['carsi', 'ova', 'gece', 'motorSong']) {
 
 const js = esbuild.buildSync({
   stdin: {
-    contents: read('game.js')
+    contents: read('game.js').replace('// VEHICLE_MODELS',()=>read('vehicles.js'))
       .replace('// MUSIC_MODULE', () => read('music.js'))
       .replace('// AD_MODULE', () => read('banner.js') + '\n' + read('advertising.js'))
       .replace('// DISTRICT_MODELS', () => read('districts.js') + '\n' + read('fronts.js') + '\n' + read('routes.js')),
@@ -56,7 +57,7 @@ const js = esbuild.buildSync({
 }).outputFiles[0].text
 
 const game = read('page.html')
-  .replace('<script>GAMECODE', () => read('offer.html') + read('route-ui.html') + '<script>GAMECODE')
+  .replace('<script>GAMECODE', () => read('offer.html') + read('route-ui.html') + read('garage-ui.html') + '<script>GAMECODE')
   .replace(/FONT-(latin-ext|latin)/g, (_, l) =>
     uri('node_modules/@fontsource/barlow-condensed/files/barlow-condensed-' + l + '-900-italic.woff2')
   )

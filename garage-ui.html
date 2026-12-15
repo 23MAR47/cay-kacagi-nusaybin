@@ -1,0 +1,66 @@
+<style>
+#garageOpen{font:17px B;padding:7px 12px;background:#261a38eb;border:1px solid #ffd35a88;color:#ffe68a;display:block;margin:7px 0 0;width:100%}
+#garage{--line:#42445c;width:min(940px,96vw);max-width:none;height:min(650px,94dvh);max-height:none;background:#151626;color:#fff8e9;border-radius:22px;border:1px solid #545870;padding:0;overflow:hidden;touch-action:pan-y}
+#garage[open]{display:flex;flex-direction:column}
+#garage::backdrop{background:#080b17ce;backdrop-filter:blur(5px)}
+#garage header,#garage footer,.gturn,#gTabs{display:flex;align-items:center;gap:8px}
+#garage header,#garage footer{justify-content:space-between;padding:12px 18px}
+#garage h2{margin:0;font:30px B;letter-spacing:.02em}
+#garage h2 em{margin-right:10px}#garage h3{margin:0 0 9px;font:bold 12px Arial;letter-spacing:.12em;color:#ffda7b}
+#garage button{font: bold 14px Arial;box-shadow:none;background:#292b43;padding:10px 12px;border-radius:10px}
+#garage button:hover{background:#3a3e5b}
+.gbody{display:grid;grid-template-columns:40% 60%;min-height:0;flex:1;border-block:1px solid var(--line)}
+#gStudio{position:relative;background:radial-gradient(ellipse at 50% 48%,#226267,#132934 66%,#121927);overflow:hidden}
+#garage #gCanvas{width:100%;height:100%;z-index:0;touch-action:none;cursor:grab}
+#gCanvas:active{cursor:grabbing}
+.gturn{position:absolute;bottom:10px;justify-content:center;left:0;right:0}
+#garage .gturn button{background:#0d1829cd;padding:8px 12px}
+#garage .gturn button[aria-pressed=true]{color:#67edd0}
+#gName{position:absolute;top:10px;left:15px;color:#91ffdf;font:22px B;pointer-events:none}
+.goptions{min-width:0;min-height:0;display:flex;flex-direction:column}
+.gbody{grid-template-rows:minmax(0,1fr)}
+#gTabs{display:grid;grid-template-columns:repeat(4,1fr);padding:12px;border-bottom:1px solid var(--line)}
+#garage #gTabs button{padding:12px 3px}
+#garage #gTabs button[aria-pressed=true],#garage #garageDone{background:#ffce40;color:#17172b}
+#gScroll{padding:16px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;flex:1}
+.ggrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#garage .ggrid button{background:linear-gradient(130deg,#30344b,#202236);text-align:left;position:relative;min-height:72px;border:1px solid #454a64;display:flex;align-items:center;gap:10px}
+#garage .ggrid button[aria-pressed=true]{border-color:#ffcf3e;background:linear-gradient(135deg,#503726,#302638);box-shadow:inset 0 0 0 1px #ffcf3e}
+.ggrid button[aria-pressed=true]:after{content:'✓';position:absolute;right:7px;top:4px;color:#ffcf3e}
+.ggrid b{font:21px B;display:block;color:#fff7e4}
+.ggrid small{font:12px Arial;letter-spacing:0;color:#c9c8d8;display:block;margin-top:3px}
+.gicon{font-size:25px;line-height:1}
+#garage label{display:flex;align-items:center;gap:9px;margin-top:13px;font:bold 14px Arial;cursor:pointer}
+#garage input{width:18px;height:18px;accent-color:#ffcf3e}
+#garage #shoeGrid{margin-top:12px;display:flex;gap:9px;flex-wrap:wrap}
+#garage #shoeGrid button{color:white;border:2px solid transparent;height:36px;min-width:36px;border-radius:19px;padding:0 9px}
+#garage #shoeGrid [aria-pressed=true]{border-color:#ffce40;box-shadow:0 0 0 2px #151626 inset}
+#garage footer span{font:12px Arial;color:#cad3da}
+#garage #garageDone{min-width:120px}
+#garage .sub{margin-top:18px}
+@media(max-width:720px){
+#garage{height:96dvh}#garage header,#garage footer{padding:7px 10px}#garage h2{font-size:23px}
+.gbody{display:flex;flex-direction:column}#gStudio{height:32dvh;min-height:125px}
+.goptions{min-height:0;flex:1}#gTabs{padding:6px;gap:4px}#garage #gTabs button{font-size:12px;padding:10px 2px}
+#gScroll{padding:9px}.ggrid{gap:6px}#garage .ggrid button{padding:7px;gap:6px;min-height:62px}
+.ggrid b{font-size:17px}.ggrid small{font-size:11px}.gicon{font-size:18px}
+#garage .gturn{left:auto;right:7px;bottom:7px;flex-direction:column;gap:4px}
+#garage .gturn button{font-size:12px;padding:7px}
+#gName{font-size:16px;max-width:80px;left:8px}
+#garage footer span{display:none}#garageOpen{font-size:15px;margin-top:5px}
+#shelf{top:36vh}#panel{padding-top:0}
+}
+@media(max-height:540px){#garageOpen{padding:3px;margin-top:4px}#garage header,#garage footer{padding:5px 9px}#garage h2{font-size:21px}}
+</style>
+<dialog id="garage" aria-labelledby="garageTitle">
+<header><h2 id="garageTitle"><em>47</em> STİL &amp; GARAJ</h2><button id="garageClose" aria-label="Kapat">✕</button></header>
+<div class="gbody"><div id="gStudio"><canvas id="gCanvas" aria-label="Döndürülebilir 3D önizleme"></canvas><span id="gName"></span><div class="gturn"><button id="gFront">Ön</button><button id="gBack">Arka</button><button id="gZoom" aria-pressed="false">Yüz</button><button id="gRun" aria-pressed="false">Koş</button></div></div>
+<div class="goptions"><div id="gTabs"><button>Karakter</button><button>Aksesuar</button><button>Çanta</button><button>Araç</button></div>
+<div id="gScroll">
+<section><h3>KOŞUCUNU SEÇ</h3><div id="charGrid" class="ggrid"></div><h3 class="sub">AYAKKABI RENGİ</h3><div id="shoeGrid"></div></section>
+<section hidden><h3>BAŞLIK VE BOYUN</h3><div id="accGrid" class="ggrid"></div><label><input type="checkbox" id="gGlasses"> Güneş gözlüğü tak</label></section>
+<section hidden><h3>SIRT ÇANTASI</h3><div id="bagGrid" class="ggrid"></div></section>
+<section hidden><h3>BİNEK SEÇ</h3><div id="rideGrid" class="ggrid"></div><label><input type="checkbox" id="startRide"> Seçili araçla başla (5 saniye)</label><h3 class="sub">TRAFİKTEKİ ARAÇLARI İNCELE</h3><div id="trafficGrid" class="ggrid"></div></section>
+</div></div></div>
+<footer><button id="gRandom">↻ Rastgele stil</button><span id="gStatus">Döndürmek için karakteri sürükle.</span><button id="garageDone">Tamam</button></footer>
+</dialog>
